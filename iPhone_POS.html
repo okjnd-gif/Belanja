@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPhone Pro Cashier</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #5a6fce 0%, #8000ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #323232;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #007aff;
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+        }
+
+        button {
+            background: #007aff;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056cc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,122,255,0.3);
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .cart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1c1c1e;
+        }
+
+        .clear-cart {
+            background: #ff3b30;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .clear-cart:hover {
+            background: #d63027;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s ease;
+        }
+
+        .cart-item:hover {
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 0 -10px;
+            padding: 12px 10px;
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-name {
+            font-weight: 500;
+            color: #1c1c1e;
+        }
+
+        .item-price {
+            color: #007aff;
+            font-weight: 600;
+        }
+
+        .remove-item {
+            background: #ff3b30;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .remove-item:hover {
+            background: #d63027;
+            transform: scale(1.1);
+        }
+
+        .empty-cart {
+            text-align: center;
+            color: #8e8e93;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+
+        .total-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .total-row.subtotal {
+            border-bottom: 1px solid #e1e5e9;
+            padding-bottom: 10px;
+        }
+
+        .total-row.final {
+            font-size: 20px;
+            font-weight: bold;
+            color: #007aff;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #007aff;
+        }
+
+        .member-discount {
+            background: #e3f2fd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .member-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #ccc;
+            border-radius: 24px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #34c759;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        .btn-pay {
+            background: #34c759;
+            width: 100%;
+            margin-top: 20px;
+            font-size: 18px;
+            padding: 18px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-pay:hover {
+            background: #28a745;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52,199,89,0.3);
+        }
+
+        .btn-pay:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .products-section {
+            margin-bottom: 20px;
+        }
+
+        .products-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #1c1c1e;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .product-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .product-card:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .product-card.selected {
+            border-color: #007aff;
+            background: #e3f2fd;
+        }
+
+        .product-name {
+            font-weight: 500;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #1c1c1e;
+        }
+
+        .product-price {
+            color: #007aff;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #34c759;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: #ff3b30;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> iPhone Pro Cashier</h1>
+            <p>Enterprise Point of Sale System</p>
+        </div>
+
+        <div class="card products-section">
+            <div class="products-title">Produk Tersedia</div>
+            <div class="product-grid" id="productGrid">
+                <!-- Products will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <input type="text" id="idBarang" placeholder="Scan ID atau ketik nama produk" onkeypress="handleKeyPress(event)">
+                <button onclick="tambahBarang()">Tambah</button>
+            </div>
+
+            <div class="cart-header">
+                <div class="cart-title">Keranjang Belanja</div>
+                <button class="clear-cart" onclick="clearCart()">Kosongkan</button>
+            </div>
+
+            <div id="keranjang">
+                <div class="empty-cart">Keranjang masih kosong</div>
+            </div>
+
+            <div class="member-discount">
+                <div class="member-toggle">
+                    <div class="toggle-switch" id="memberToggle" onclick="toggleMember()">
+                        <div class="toggle-slider"></div>
+                    </div>
+                    <span>Member (Diskon 10%)</span>
+                </div>
+            </div>
+
+            <div class="total-section">
+                <div class="total-row subtotal">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">Rp 0</span>
+                </div>
+                <div class="total-row" id="discountRow" style="display: none;">
+                    <span>Diskon Member:</span>
+                    <span id="discount">-Rp 0</span>
+                </div>
+                <div class="total-row final">
+                    <span>Total:</span>
+                    <span id="total">Rp 0</span>
+                </div>
+            </div>
+
+            <button class="btn-pay" onclick="bayar()" id="payButton" disabled>BAYAR SEKARANG</button>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        let keranjang = [];
+        let isMember = false;
+        let total = 0;
+        let subtotal = 0;
+
+        const database = {
+            "1": { nama: "iPhone 13 64GB ", harga: 8249000, id: "1" },
+            "2": { nama: "iPhone 13 128GB ", harga: 8749000, id: "2" },
+            "3": { nama: "iPhone 13 256GB ", harga: 9749000, id: "3" },
+            "4": { nama: "iPhone 13 Pro 128GB ", harga: 12999000, id: "4" },
+            "5": { nama: "iPhone 13 Pro 256GB ", harga: 14999000, id: "5" },
+            "6": { nama: "iPhone 13 Pro 512GB ", harga: 17999000, id: "6" },
+            "7": { nama: "iPhone 13 Pro Max 128GB ", harga: 14499000, id: "7" },
+            "8": { nama: "iPhone 13 Pro Max 256GB ", harga: 16499000, id: "8" },
+            "9": { nama: "iPhone 13 Pro Max 512GB ", harga: 19499000, id: "9" },
+            "10": { nama: "iPhone 14 64GB ", harga: 8749000, id: "10" },
+            "11": { nama: "iPhone 14 128GB ", harga: 9249000, id: "11" },
+            "12": { nama: "iPhone 14 256GB ", harga: 10249000, id: "12" },
+            "13": { nama: "iPhone 14 Pro 128GB ", harga: 14999000, id: "13" },
+            "14": { nama: "iPhone 14 Pro 256GB ", harga: 16999000, id: "14" },
+            "15": { nama: "iPhone 14 Pro 512GB ", harga: 19999000, id: "15" },
+            "16": { nama: "iPhone 14 Pro Max 128GB ", harga: 16499000, id: "16" },
+            "17": { nama: "iPhone 14 Pro Max 256GB ", harga: 18499000, id: "17" },
+            "18": { nama: "iPhone 14 Pro Max 512GB ", harga: 21499000, id: "18" },
+            "19": { nama: "iPhone 15 128GB ", harga: 9249000, id: "19" },
+            "20": { nama: "iPhone 15 256GB ", harga: 10249000, id: "20" },
+            "21": { nama: "iPhone 15 512GB ", harga: 11249000, id: "21" },
+            "22": { nama: "iPhone 15 Pro 128GB ", harga: 16999000, id: "22" },
+            "23": { nama: "iPhone 15 Pro 256GB ", harga: 18999000, id: "23" },
+            "24": { nama: "iPhone 15 Pro 512GB ", harga: 21999000, id: "24" },
+            "25": { nama: "iPhone 15 Pro Max 128GB ", harga: 18499000, id: "25" },
+            "26": { nama: "iPhone 15 Pro Max 256GB ", harga: 20499000, id: "26" },
+            "27": { nama: "iPhone 15 Pro Max 512GB ", harga: 23499000, id: "27" },
+            "28": { nama: "iphone 15 Pro Max 1TB ", harga: 26499000, id: "28" },
+            "29": { nama: "iPhone 16 128GB ", harga: 14999000, id: "29" },
+            "30": { nama: "iPhone 16 256GB ", harga: 16999000, id: "30" },
+            "31": { nama: "iPhone 16 512GB ", harga: 18999000, id: "31" },
+            "32": { nama: "iPhone 16 Pro 128GB ", harga: 21999000, id: "32" },
+            "33": { nama: "iPhone 16 Pro 256GB ", harga: 23999000, id: "33" },
+            "34": { nama: "iPhone 16 Pro 512GB ", harga: 26999000, id: "34" },
+            "35": { nama: "iPhone 16 Pro Max 128GB ", harga: 23499000, id: "35" },
+            "36": { nama: "iPhone 16 Pro Max 256GB ", harga: 25499000, id: "36" },
+            "37": { nama: "iPhone 16 Pro Max 512GB ", harga: 28499000, id: "37" },
+            "38": { nama: "iPhone 16 Pro Max 1TB ", harga: 31499000, id: "38" },
+            "39": { nama: "iPhone 17 128GB ", harga: 16999000, id: "39" },
+            "40": { nama: "iPhone 17 256GB ", harga: 18999000, id: "40" },
+            "41": { nama: "iPhone 17 512GB ", harga: 20999000, id: "41" },
+            "42": { nama: "iPhone 17 Pro 128GB ", harga: 23999000, id: "42" },
+            "43": { nama: "iPhone 17 Pro 256GB ", harga: 25999000, id: "43" },
+            "44": { nama: "iPhone 17 Pro 512GB ", harga: 28999000, id: "44" },
+            "45": { nama: "iPhone 17 Pro Max 128GB ", harga: 25499000, id: "45" },
+            "46": { nama: "iPhone 17 Pro Max 256GB ", harga: 27499000, id: "46" },
+            "47": { nama: "iPhone 17 Pro Max 512GB ", harga: 30499000, id: "47" },
+            "48": { nama: "iPhone 17 Pro Max 1TB ", harga: 33499000, id: "48" },
+            "49": { nama: "iPhone 17 Pro Max 2TB ", harga: 36499000, id: "49" },
+            "50": { nama: "yuyud 17 pro", harga: 50000, id: "50" },
+        };
+
+        // Initialize products
+        function initProducts() {
+            const grid = document.getElementById('productGrid');
+            Object.values(database).forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => selectProduct(product.id);
+                card.innerHTML = `
+                    <div class="product-name">${product.nama}</div>
+                    <div class="product-price">Rp ${product.harga.toLocaleString()}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectProduct(id) {
+            document.getElementById('idBarang').value = id;
+            tambahBarang();
+            // Highlight selected product briefly
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach(card => card.classList.remove('selected'));
+            event.target.closest('.product-card').classList.add('selected');
+            setTimeout(() => {
+                event.target.closest('.product-card').classList.remove('selected');
+            }, 500);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                tambahBarang();
+            }
+        }
+
+        function tambahBarang() {
+            const input = document.getElementById('idBarang');
+            const id = input.value.trim().toLowerCase();
+
+            // Try to find by ID first, then by name
+            let item = database[id];
+            if (!item) {
+                // Search by name
+                for (let key in database) {
+                    if (database[key].nama.toLowerCase().includes(id)) {
+                        item = database[key];
+                        break;
+                    }
+                }
+            }
+
+            if (item) {
+                keranjang.push(item);
+                updateCart();
+                input.value = "";
+                showNotification("✅ " + item.nama + " ditambahkan ke keranjang", "success");
+            } else {
+                showNotification("❌ Barang tidak terdaftar!", "error");
+            }
+        }
+
+        function updateCart() {
+            const cartDiv = document.getElementById('keranjang');
+            const subtotalSpan = document.getElementById('subtotal');
+            const discountSpan = document.getElementById('discount');
+            const totalSpan = document.getElementById('total');
+            const discountRow = document.getElementById('discountRow');
+            const payButton = document.getElementById('payButton');
+
+            if (keranjang.length === 0) {
+                cartDiv.innerHTML = '<div class="empty-cart">Keranjang masih kosong</div>';
+                subtotal = 0;
+                total = 0;
+                payButton.disabled = true;
+            } else {
+                cartDiv.innerHTML = '';
+                subtotal = 0;
+
+                keranjang.forEach((item, index) => {
+                    subtotal += item.harga;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'cart-item';
+                    itemDiv.innerHTML = `
+                        <div class="item-info">
+                            <div class="item-name">${item.nama}</div>
+                            <div class="item-price">Rp ${item.harga.toLocaleString()}</div>
+                        </div>
+                        <button class="remove-item" onclick="removeItem(${index})">×</button>
+                    `;
+                    cartDiv.appendChild(itemDiv);
+                });
+
+                payButton.disabled = false;
+            }
+
+            const discount = isMember ? subtotal * 0.1 : 0;
+            total = subtotal - discount;
+
+            subtotalSpan.textContent = `Rp ${subtotal.toLocaleString()}`;
+            totalSpan.textContent = `Rp ${total.toLocaleString()}`;
+
+            if (isMember) {
+                discountSpan.textContent = `-Rp ${discount.toLocaleString()}`;
+                discountRow.style.display = 'flex';
+            } else {
+                discountRow.style.display = 'none';
+            }
+        }
+
+        function removeItem(index) {
+            const removedItem = keranjang.splice(index, 1)[0];
+            updateCart();
+            showNotification("🗑️ " + removedItem.nama + " dihapus dari keranjang", "success");
+        }
+
+        function clearCart() {
+            if (keranjang.length === 0) return;
+            if (confirm('Apakah Anda yakin ingin mengosongkan keranjang?')) {
+                keranjang = [];
+                updateCart();
+                showNotification("🗑️ Keranjang dikosongkan", "success");
+            }
+        }
+
+        function toggleMember() {
+            const toggle = document.getElementById('memberToggle');
+            isMember = !isMember;
+            toggle.classList.toggle('active');
+            updateCart();
+            showNotification(isMember ? "🎉 Status member aktif - diskon 10%" : "👤 Status member nonaktif", "success");
+        }
+
+        function bayar() {
+            if (keranjang.length === 0) return;
+
+            const payment = prompt(`Total pembayaran: Rp ${total.toLocaleString()}\n\nMasukkan jumlah uang tunai:`);
+
+            if (payment === null) return; // Cancelled
+
+            const cash = parseFloat(payment.replace(/[^\d]/g, ''));
+            if (isNaN(cash) || cash < total) {
+                showNotification("❌ Jumlah uang tidak valid atau kurang!", "error");
+                return;
+            }
+
+            const change = cash - total;
+            alert(`✅ Pembayaran Berhasil!\n\nTotal: Rp ${total.toLocaleString()}\nBayar: Rp ${cash.toLocaleString()}\nKembalian: Rp ${change.toLocaleString()}`);
+
+            // Save receipt (in real app, this would be sent to server)
+            saveReceipt(total, cash, change);
+
+            // Reset cart
+            keranjang = [];
+            updateCart();
+            showNotification("💰 Transaksi selesai!", "success");
+        }
+
+        function saveReceipt(total, cash, change) {
+            const receipt = {
+                timestamp: new Date().toISOString(),
+                items: keranjang.map(item => ({ nama: item.nama, harga: item.harga })),
+                subtotal: subtotal,
+                discount: isMember ? subtotal * 0.1 : 0,
+                total: total,
+                cash: cash,
+                change: change,
+                isMember: isMember
+            };
+
+            // In a real application, send this to server
+            console.log('Receipt saved:', receipt);
+            localStorage.setItem('lastReceipt', JSON.stringify(receipt));
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initProducts();
+            updateCart();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(event) {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.key) {
+                    case 'Enter':
+                        event.preventDefault();
+                        bayar();
+                        break;
+                    case 'c':
+                        event.preventDefault();
+                        clearCart();
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html></content>
+<parameter name="filePath">Belanja\iPhone_POS.html
